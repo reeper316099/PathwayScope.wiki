@@ -5,41 +5,50 @@
 
 The following files were used as context for generating this wiki page:
 
+- [INTERVIEW.md](https://github.com/reeper316099/PathwayScope/blob/main/INTERVIEW.md)
+- [docs/ARCHITECTURE.md](https://github.com/reeper316099/PathwayScope/blob/main/docs/ARCHITECTURE.md)
+- [docs/screenshots/electron-browser.png](https://github.com/reeper316099/PathwayScope/blob/main/docs/screenshots/electron-browser.png)
+- [docs/screenshots/electron-explorer.png](https://github.com/reeper316099/PathwayScope/blob/main/docs/screenshots/electron-explorer.png)
+- [src/core/http.js](https://github.com/reeper316099/PathwayScope/blob/main/src/core/http.js)
 - [src/index.html](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html)
 - [src/main.js](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js)
 - [src/styles/components.css](https://github.com/reeper316099/PathwayScope/blob/main/src/styles/components.css)
+- [src/ui/dataManager.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/dataManager.js)
+- [tests/unit/http.test.js](https://github.com/reeper316099/PathwayScope/blob/main/tests/unit/http.test.js)
+- [vite.config.js](https://github.com/reeper316099/PathwayScope/blob/main/vite.config.js)
 
 </details>
 
 
 
-The renderer layer of PathwayScope provides a unified vanilla-JavaScript single-page application experience across both web and desktop environments. It centers around a declarative [src/index.html](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html) application shell [src/index.html:1-163](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html#L1-L163) controlled by [src/main.js](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js), which implements a lightweight hash router, view registry, and shared context bindings [src/main.js:1-175](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js#L1-L175). Styling is structured via CSS token, base, and component layers supporting dynamic light and dark modes [src/index.html:10-12, src/styles/components.css:1-50]. 
+The renderer layer of PathwayScope provides a unified vanilla-JavaScript single-page application experience across both web and desktop environments. It centers around a declarative application shell defined in [src/index.html](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html) [src/index.html:1-163](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html#L1-L163) and managed by [src/main.js](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js), which implements a lightweight hash router, a view registry, and shared context bindings [src/main.js:1-175](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js#L1-L175). Styling is structured through CSS token, base, and component layers supporting dynamic light and dark modes [src/index.html:10-12](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html#L10-L12), [src/styles/components.css:1-50](https://github.com/reeper316099/PathwayScope/blob/main/src/styles/components.css#L1-L50). 
 
 This page summarizes the high-level architecture of the renderer shell and links to child pages for specific feature views and utilities.
 
+Diagram: Hash router flow mapping URL hashes to view initializers via `parseHash` and `ensureView`
 ```mermaid
 graph TD
-    sub5["UserAction"] -->|"LocationHash"| sub6["parseHash"]
-    sub6 -->|"ModeAndParam"| sub7["showMode"]
-    sub7 -->|"ViewName"| sub8["ensureView"]
-    sub8 -->|"Element"| sub9["ViewInstance"]
+    UserAction["UserAction"] -->|"LocationHash"| parseHash["parseHash"]
+    parseHash -->|"ModeAndParam"| showMode["showMode"]
+    showMode -->|"ViewName"| ensureView["ensureView"]
+    ensureView -->|"Element"| ViewInstance["ViewInstance"]
     
-    sub9 -->|"explorer"| subA["createGeneExplorer"]
-    sub9 -->|"enrichment"| subB["createEnrichmentView"]
-    sub9 -->|"browser"| subC["createBrowserView"]
-    sub9 -->|"settings"| subD["createSettingsView"]
-    sub9 -->|"home"| subE["createHomeView"]
+    ViewInstance -->|"explorer"| createGeneExplorer["createGeneExplorer"]
+    ViewInstance -->|"enrichment"| createEnrichmentView["createEnrichmentView"]
+    ViewInstance -->|"browser"| createBrowserView["createBrowserView"]
+    ViewInstance -->|"settings"| createSettingsView["createSettingsView"]
+    ViewInstance -->|"home"| createHomeView["createHomeView"]
 
-    style sub5 fill:none
-    style sub6 fill:none
-    style sub7 fill:none
-    style sub8 fill:none
-    style sub9 fill:none
-    style subA fill:none
-    style subB fill:none
-    style subC fill:none
-    style subD fill:none
-    style subE fill:none
+    style UserAction fill:none
+    style parseHash fill:none
+    style showMode fill:none
+    style ensureView fill:none
+    style ViewInstance fill:none
+    style createGeneExplorer fill:none
+    style createEnrichmentView fill:none
+    style createBrowserView fill:none
+    style createSettingsView fill:none
+    style createHomeView fill:none
 ```
 Sources: [src/main.js:28-83](https://github.com/reeper316099/PathwayScope/blob/main/src/main.js#L28-L83)
 
@@ -97,37 +106,48 @@ Sources: [src/main.js:5-7](https://github.com/reeper316099/PathwayScope/blob/mai
 
 ## 2.6 Shared UI Utilities and Styling
 
-Common DOM manipulations, notification badges, global search suggestions, item selections, file operations, and theme toggling reside in utilities such as [src/ui/dom.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/dom.js), [src/ui/badges.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/badges.js), [src/ui/search.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/search.js), [src/ui/selection.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/selection.js), [src/ui/files.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/files.js), and [src/ui/theme.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/theme.js). These are coupled with a modular CSS layer architecture (`tokens.css`, `base.css`, `components.css`) handling responsive layouts and native dark mode.
+Common DOM manipulations, notification badges, global search suggestions, item selections, file operations, and theme toggling reside in utilities such as [src/ui/dom.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/dom.js), [src/ui/cards.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/cards.js), [src/ui/badges.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/badges.js), [src/ui/search.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/search.js), [src/ui/selection.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/selection.js), [src/ui/files.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/files.js), and [src/ui/theme.js](https://github.com/reeper316099/PathwayScope/blob/main/src/ui/theme.js). These are coupled with a modular CSS layer architecture (`tokens.css`, `base.css`, `components.css`) handling responsive layouts and native dark mode.
 
 For details, see [Shared UI Utilities and Styling](2.6-Shared-UI-Utilities-and-Styling).
 
 Sources: [src/index.html:10-12](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html#L10-L12), [src/styles/components.css:1-50](https://github.com/reeper316099/PathwayScope/blob/main/src/styles/components.css#L1-L50)
 
+Diagram: DOM structure of [src/index.html](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html) mapping structural elements to view containers
 ```mermaid
 graph TD
-    subTop["DocumentRoot"] --> subHeader["header.topbar"]
-    subTop --> subLayout["div.layout"]
-    subLayout --> subRail["nav.rail"]
-    subLayout --> subWorkspace["main.workspace"]
-    subWorkspace --> subViewExplorer["section.view[data-view='explorer']"]
-    subWorkspace --> subViewEnrich["section.view[data-view='enrichment']"]
-    subWorkspace --> subViewBrowser["section.view[data-view='browser']"]
-    subWorkspace --> subViewSettings["section.view[data-view='settings']"]
-    subWorkspace --> subViewHome["section.view[data-view='home']"]
-    subTop --> subDrawer["aside#drawer"]
+    DocumentRoot["DocumentRoot"] --> topbar["header.topbar"]
+    DocumentRoot --> layout["div.layout"]
+    layout --> rail["nav.rail"]
+    layout --> workspace["main.workspace"]
+    workspace --> subViewExplorer["section.view[data-view='explorer']"]
+    workspace --> subViewEnrich["section.view[data-view='enrichment']"]
+    workspace --> subViewBrowser["section.view[data-view='browser']"]
+    workspace --> subViewSettings["section.view[data-view='settings']"]
+    workspace --> subViewHome["section.view[data-view='home']"]
+    DocumentRoot --> drawer["aside#drawer"]
 
-    style subTop fill:none
-    style subHeader fill:none
-    style subLayout fill:none
-    style subRail fill:none
-    style subWorkspace fill:none
+    style DocumentRoot fill:none
+    style topbar fill:none
+    style layout fill:none
+    style rail fill:none
+    style workspace fill:none
     style subViewExplorer fill:none
     style subViewEnrich fill:none
     style subViewBrowser fill:none
     style subViewSettings fill:none
     style subViewHome fill:none
-    style subDrawer fill:none
+    style drawer fill:none
 ```
 Sources: [src/index.html:16-101](https://github.com/reeper316099/PathwayScope/blob/main/src/index.html#L16-L101), [src/styles/components.css:1-116](https://github.com/reeper316099/PathwayScope/blob/main/src/styles/components.css#L1-L116)
+
+---
+
+## 2.7 Vendored Third-Party Libraries
+
+Third-party libraries including Chart.js, Cytoscape, and DOMPurify are vendored as minified ES modules within [src/vendor](https://github.com/reeper316099/PathwayScope/blob/main/src/vendor). Build-time scripts ([scripts/vendor-libs.mjs](https://github.com/reeper316099/PathwayScope/blob/main/scripts/vendor-libs.mjs) and entries configuration) automate their regeneration and bookkeeping to ensure compliance with content security policies and offline execution.
+
+For details, see [Vendored Third-Party Libraries](2.7-Vendored-Third-Party-Libraries).
+
+Sources: [docs/ARCHITECTURE.md:40-56](https://github.com/reeper316099/PathwayScope/blob/main/docs/ARCHITECTURE.md#L40-L56), [vite.config.js:45-51](https://github.com/reeper316099/PathwayScope/blob/main/vite.config.js#L45-L51)
 
 ---
